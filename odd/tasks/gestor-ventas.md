@@ -74,6 +74,7 @@ S27. Usuario: "quiero que en el detalle cuando cerremos el turno, quiero que me 
 - T37 (S26) verificación y cierre: suite + build, docs (README: destinatario de cortesías + rango de migraciones "0001 a 0010" + fila sales; privacidad: "o nombre indicado"), commits por unidad, assess/revisión nativa del candidato — docs commit b2fab8a
 - T38 (S27) web: reporte de cierre desglosado por destino — lib/report.ts (particiones soldLoose/invitationsLoose; buildAccountReport separa cortesía en cuenta del subtotal a cobrar + buildShiftSummary) + report.test/account.test/summary.test (RED→GREEN) + screens/ShiftReport.tsx (secciones reordenadas, nota de cortesía dentro de cada cuenta, footer "Recaudado en cuentas", Resumen del turno final) — commit b79607d (código) + a479104 (doc + límite de rebanada L51)
 - T39 (S27) seguimiento de revisión: fix R3-002 corroborada por refutador ("Sin identificar" faltante en cortesía en cuenta sin destinatario) + pin de test — commit fdfadfe (suite 97/97 incl. probes s27, build OK)
+- T40 (S27) entrega: README (reporte desglosado) — commit b17768a; push de dev autorizado por el usuario y PR #2 dev→main creado ("feat: closing report split by destination with final product totals"); notas de review en el PR: R3-001 delta deliberado (precio lista) y linajes nativos preservados. CI del PR VERDE (run 46158285445, web SUCCESS)
 
 ## Log
 
