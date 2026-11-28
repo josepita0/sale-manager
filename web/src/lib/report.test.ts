@@ -133,4 +133,25 @@ describe('buildShiftReport', () => {
     expect(report.invitations[0].recipient).toBe('Juan')
     expect(report.invitations[0].quantity).toBe(2)
   })
+
+  it('no mezcla las ventas en cuentas con la tabla de ventas del detalle', () => {
+    const report = buildShiftReport([
+      makeSale({ product_id: 'agua', products: { name: 'Agua', price: 1000 }, quantity: 2, unit_price: 1000 }),
+      makeSale({ product_id: 'agua', products: { name: 'Agua', price: 1000 }, quantity: 3, unit_price: 1000, account_id: 'a1' }),
+    ])
+    expect(report.soldLoose).toEqual([
+      { productId: 'agua', name: 'Agua', quantity: 2, unitPrice: 1000, subtotal: 2000 },
+    ])
+  })
+
+  it('las cortesías en cuentas quedan fuera de la tabla de cortesías del detalle', () => {
+    const report = buildShiftReport([
+      makeSale({ product_id: 'trago', is_invitation: true, courtesy_name: 'Juan', quantity: 1, unit_price: 5000 }),
+      makeSale({ product_id: 'cerveza', is_invitation: true, courtesy_name: 'VIP Ana', account_id: 'a1', quantity: 2, unit_price: 3500 }),
+    ])
+    expect(report.invitationsLoose).toHaveLength(1)
+    expect(report.invitationsLoose[0].recipient).toBe('Juan')
+    expect(report.invitations).toHaveLength(2)
+    expect(report.invitationsCount).toBe(3)
+  })
 })
