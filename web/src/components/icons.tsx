@@ -55,7 +55,7 @@ export function UsuariosIcon(props: IconProps) {
   )
 }
 
-/** Barras — pestaña Reporte. */
+/** Barras — pestaña Panel. */
 export function BarrasIcon(props: IconProps) {
   return (
     <Svg {...props}>
