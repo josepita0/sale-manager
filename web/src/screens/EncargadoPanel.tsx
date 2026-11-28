@@ -34,30 +34,25 @@ export function PanelTab({ onGoAccounts, onOpenShifts }: Props) {
     const dayStart = new Date()
     dayStart.setHours(0, 0, 0, 0)
 
+    // Cuentas abiertas CON sus ventas embebidas en una sola lectura: la lista
+    // y el monto comparten la misma fuente y no dependen de una segunda query
+    // filtrada por .in() para el monto.
     const { data: accountRows, error: accountsError } = await supabase
       .from('accounts')
-      .select('*, vip_customers(name)')
+      .select('*, vip_customers(name), sales(*, products(name, price), vip_customers(name))')
       .eq('status', 'open')
       .order('created_at')
     if (accountsError) {
       setError('No se pudieron cargar los números del panel: ' + accountsError.message)
       return
     }
-    const openAccounts = (accountRows ?? []) as unknown as PanelAccountRef[]
-
-    let accountSales: SaleWithProduct[] = []
-    const accountIds = openAccounts.map((account) => account.id)
-    if (accountIds.length > 0) {
-      const { data: salesRows, error: salesError } = await supabase
-        .from('sales')
-        .select('*, products(name, price), vip_customers(name)')
-        .in('account_id', accountIds)
-      if (salesError) {
-        setError('No se pudieron cargar los números del panel: ' + salesError.message)
-        return
-      }
-      accountSales = (salesRows ?? []) as unknown as SaleWithProduct[]
-    }
+    const accountRowsTyped = (accountRows ?? []) as unknown as Array<
+      PanelAccountRef & { sales?: SaleWithProduct[] }
+    >
+    const openAccounts: PanelAccountRef[] = accountRowsTyped.map(
+      ({ sales: _embeddedSales, ...account }) => account,
+    )
+    const accountSales: SaleWithProduct[] = accountRowsTyped.flatMap((row) => row.sales ?? [])
 
     const [activeRes, recentRes, todayRes] = await Promise.all([
       supabase
