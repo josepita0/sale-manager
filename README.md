@@ -1,6 +1,6 @@
 # La Barra
 
-Gestor ligero de ventas para la barra: el bartender registra los productos que vende y las cortesías ("invitaciones") de su turno, y al cerrarlo obtiene un reporte con cantidades por producto, dinero recaudado y cortesías aparte.
+Gestor ligero de ventas para la barra: el bartender registra los productos que vende y las cortesías ("invitaciones") de su turno, y al cerrarlo obtiene un reporte desglosado por destino (ventas fuera de cuentas y por cuenta) con cantidades por producto, dinero recaudado, cortesías aparte y un resumen final del turno.
 
 ## Funcionalidades
 
@@ -8,7 +8,7 @@ Gestor ligero de ventas para la barra: el bartender registra los productos que v
 - **Precio especial por venta:** en la comanda (o una cuenta abierta), "Cambiar precio" aplica un descuento puntual a ese grupo (solo bajar; gratis sigue siendo cortesía). El reporte lo separa como "Descuentos por precio".
 - La pantalla de turno es una grilla a pantalla completa con un **ticket flotante** (comanda): lo tocado queda pendiente, agrupado por producto, y se registra por lote limpiando la comanda.
 - **Cuentas abiertas:** desde la comanda se puede abrir una cuenta con nombre libre o cliente VIP; mientras está activa, los taps de la grilla se anotan en esa cuenta en paralelo a la comanda suelta. Cada cuenta se registra y cierra por separado.
-- Reporte al cerrar: cantidades por producto, subtotal, total recaudado y valor regalado en cortesías.
+- Reporte al cerrar: "Ventas fuera de cuentas" (solo lo individual), "Ventas a cuentas" con una tabla por cuenta (el "Subtotal cuenta" es solo dinero a cobrar) y la cortesía anotada dentro de una cuenta marcada en su propia cuenta, "Descuentos por precio", "Cortesías" (las sueltas) y un "Resumen del turno" final con recaudado por destino, cortesías con unidades y desglose por producto de todo el turno (vendidos y regalados).
 - **Destinatario de la cortesía (opcional):** al registrar una cortesía se puede elegir a qué cliente VIP va destinada o anotar un nombre libre, sin necesidad de VIP. Los reportes siempre identifican a quién va cada cortesía (columna "Para"; las que no tienen destinatario muestran "Sin identificar").
 - Vista de encargado: ABM de productos, clientes VIP, historial de todos los turnos y su propio turno (puede además atender la barra).
 
