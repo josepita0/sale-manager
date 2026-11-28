@@ -87,21 +87,51 @@ describe('buildAccountReport', () => {
     ])
   })
 
-  it('values an account cortesía at list price (override ignored)', () => {
+  it('splits account courtesías out of the collectable subtotal (shown inside the account)', () => {
     const sales = [
+      sale({ id: 's1', product_id: 'p1', account_id: 'a1', is_invitation: true, courtesy_name: 'Marta', unit_price: 3000, price_override: 2500, quantity: 2, products: { name: 'Cerveza', price: 3000 } }),
       sale({
-        id: 's1',
-        product_id: 'p1',
+        id: 's2',
+        product_id: 'p2',
         account_id: 'a1',
-        is_invitation: true,
-        unit_price: 3000,
-        price_override: 2500,
-        products: { name: 'Cerveza', price: 3000 },
+        unit_price: 5000,
+        products: { name: 'Fernet', price: 5000 },
       }),
     ]
     const report = buildAccountReport(sales, accounts)
-    expect(report[0].lines).toEqual([
-      { productId: 'p1', name: 'Cerveza', quantity: 1, unitPrice: 3000, subtotal: 3000 },
+    const mesa3 = report.find((a) => a.accountId === 'a1')
+    expect(mesa3?.lines).toEqual([
+      { productId: 'p2', name: 'Fernet', quantity: 1, unitPrice: 5000, subtotal: 5000 },
     ])
+    expect(mesa3?.subtotal).toBe(5000)
+    expect(mesa3?.courtesyLines).toEqual([
+      { productId: 'p1', name: 'Cerveza', quantity: 2, unitPrice: 3000, subtotal: 6000, recipient: 'Marta' },
+    ])
+    expect(mesa3?.courtesyCount).toBe(2)
+    expect(mesa3?.courtesyGifted).toBe(6000)
+  })
+
+  it('groups account courtesías per (product, recipient) like the cortesías table', () => {
+    const sales = [
+      sale({ id: 's1', product_id: 'p1', account_id: 'a1', is_invitation: true, courtesy_name: 'Marta', unit_price: 3000, products: { name: 'Cerveza', price: 3000 } }),
+      sale({ id: 's2', product_id: 'p1', account_id: 'a1', is_invitation: true, courtesy_name: 'Marta', unit_price: 3000, products: { name: 'Cerveza', price: 3000 } }),
+      sale({ id: 's3', product_id: 'p1', account_id: 'a1', is_invitation: true, vip_customer_id: 'vip-1', vip_customers: { name: 'Ana' }, unit_price: 3000, products: { name: 'Cerveza', price: 3000 } }),
+    ]
+    const lines = buildAccountReport(sales, accounts)[0].courtesyLines
+    expect(lines).toHaveLength(2)
+    expect(lines.find((l) => l.recipient === 'Marta')?.quantity).toBe(2)
+    expect(lines.find((l) => l.recipient === 'Ana')?.quantity).toBe(1)
+  })
+
+  it('account with only courtesías reports nothing collectable', () => {
+    const sales = [
+      sale({ id: 's1', product_id: 'p1', account_id: 'a2', is_invitation: true, unit_price: 3000, products: { name: 'Cerveza', price: 3000 } }),
+    ]
+    const report = buildAccountReport(sales, accounts)
+    expect(report.map((a) => a.accountId)).toEqual(['a2'])
+    expect(report[0].lines).toEqual([])
+    expect(report[0].subtotal).toBe(0)
+    expect(report[0].courtesyCount).toBe(1)
+    expect(report[0].courtesyGifted).toBe(3000)
   })
 })
