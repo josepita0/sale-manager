@@ -1,9 +1,9 @@
 /**
  * Pending comanda (ticket) of the shift. Nothing here is persisted in
  * Postgres until the bartender registers the comanda / an account.
- * Lines are grouped by product + kind (venta/cortesía) + VIP + the
- * account they are being noted into, so tapping the same product twice
- * bumps the quantity instead of adding a row.
+ * Lines are grouped by product + kind (venta/cortesía) + recipient (guest
+ * name, else VIP) + the account they are being noted into, so tapping the
+ * same product twice bumps the quantity instead of adding a row.
  */
 export interface TicketLine {
   key: string
@@ -14,6 +14,8 @@ export interface TicketLine {
   priceOverride?: number | null
   is_invitation: boolean
   vipCustomerId: string | null
+  /** Custom recipient typed for a cortesía (no VIP needed); ventas never set it. */
+  guestName?: string | null
   accountId: string | null
   qty: number
 }
@@ -27,11 +29,15 @@ export function ticketStorageKey(shiftId: string): string {
 }
 
 function lineKey(item: NewTicketLine): string {
+  // Segment 4 is the recipient identity: a typed guest name wins over the
+  // VIP (matching the courtesy_name resolution at insert), so cortesías for
+  // different people never merge. Old saved tickets (no guestName) keep
+  // their exact previous keys.
   return [
     item.accountId ?? 'suelta',
     item.productId,
     item.is_invitation ? 'cortesia' : 'venta',
-    item.vipCustomerId ?? '',
+    item.guestName ?? item.vipCustomerId ?? '',
   ].join('|')
 }
 

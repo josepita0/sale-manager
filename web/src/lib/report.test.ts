@@ -12,6 +12,7 @@ function makeSale(overrides: Partial<SaleWithProduct> & { product_id: string }):
     unit_price: 1000,
     is_invitation: false,
     vip_customer_id: null,
+    courtesy_name: null,
     account_id: null,
     created_at: '2024-01-01T00:00:00Z',
     products: { name: 'Producto', price: 1000 },
@@ -99,5 +100,37 @@ describe('buildShiftReport', () => {
     expect(cerveza.subtotal).toBe(9500)
     expect(cerveza.unitPrice).toBe(3500)
     expect(report.soldTotal).toBe(9500)
+  })
+
+  it('cortesías del mismo producto se separan por destinatario', () => {
+    const report = buildShiftReport([
+      makeSale({ product_id: 'trago', products: { name: 'Trago', price: 5000 }, is_invitation: true, courtesy_name: 'Juan', quantity: 1, unit_price: 5000 }),
+      makeSale({ product_id: 'trago', products: { name: 'Trago', price: 5000 }, is_invitation: true, vip_customer_id: 'vip-1', vip_customers: { name: 'Ana' }, quantity: 2, unit_price: 5000 }),
+      makeSale({ product_id: 'trago', products: { name: 'Trago', price: 5000 }, is_invitation: true, quantity: 1, unit_price: 5000 }),
+    ])
+    expect(report.invitations).toHaveLength(3)
+    expect(report.invitations.find((l) => l.recipient === 'Juan')?.quantity).toBe(1)
+    // Legacy row without snapshot: the VIP join names the recipient.
+    expect(report.invitations.find((l) => l.recipient === 'Ana')?.quantity).toBe(2)
+    expect(report.invitations.find((l) => l.recipient === null)?.quantity).toBe(1)
+    expect(report.invitationsCount).toBe(4)
+    expect(report.giftedValue).toBe(20000)
+  })
+
+  it('el nombre custom de la cortesía tiene prioridad sobre el nombre del VIP', () => {
+    const report = buildShiftReport([
+      makeSale({ product_id: 'trago', is_invitation: true, courtesy_name: 'Mesa 4', vip_customer_id: 'vip-1', vip_customers: { name: 'Ana' }, quantity: 1 }),
+    ])
+    expect(report.invitations[0].recipient).toBe('Mesa 4')
+  })
+
+  it('cortesías con el mismo destinatario se agrupan aunque lleguen en filas separadas', () => {
+    const report = buildShiftReport([
+      makeSale({ product_id: 'trago', is_invitation: true, courtesy_name: 'Juan', quantity: 1 }),
+      makeSale({ product_id: 'trago', is_invitation: true, courtesy_name: 'Juan', quantity: 1 }),
+    ])
+    expect(report.invitations).toHaveLength(1)
+    expect(report.invitations[0].recipient).toBe('Juan')
+    expect(report.invitations[0].quantity).toBe(2)
   })
 })

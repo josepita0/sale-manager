@@ -86,6 +86,16 @@ describe('enqueueLine', () => {
     expect(lines).toHaveLength(5)
     expect(new Set(lines.map((l) => l.key)).size).toBe(5)
   })
+
+  it('no mezcla cortesías del mismo producto con nombres custom distintos', () => {
+    let lines = enqueueLine([], item({ is_invitation: true, guestName: 'Juan' }))
+    lines = enqueueLine(lines, item({ is_invitation: true, guestName: 'Juan' }))
+    lines = enqueueLine(lines, item({ is_invitation: true, guestName: 'Ana' }))
+    lines = enqueueLine(lines, item({ is_invitation: true }))
+    expect(lines).toHaveLength(3)
+    expect(lines.find((l) => l.guestName === 'Juan')?.qty).toBe(2)
+    expect(lines.find((l) => l.guestName == null)?.qty).toBe(1)
+  })
 })
 
 describe('montos de la comanda', () => {

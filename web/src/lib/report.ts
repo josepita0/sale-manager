@@ -8,6 +8,8 @@ export interface ReportLine {
   subtotal: number
   /** Catalog price when this line was sold below catalog (price override). */
   catalogUnitPrice?: number
+  /** Cortesías only: resolved recipient (custom name, else VIP name); null = unidentified. */
+  recipient?: string | null
 }
 
 export interface ShiftReportData {
@@ -103,9 +105,12 @@ export function buildAccountReport(
  * Aggregates the raw sale rows of one shift into report lines.
  * Cortesías are classified from the sale-level snapshot
  * (sale.is_invitation, taken at insert time), so later edits to the
- * product catalog never retroactively reclassify past sales.
- * Each sale keeps its own unit_price snapshot, so price changes
- * mid-shift are respected row by row.
+ * product catalog never retroactively reclassify past sales, and they
+ * are grouped per (product, recipient): the recipient is the
+ * courtesy_name snapshot, falling back to the VIP embed for rows
+ * recorded before the snapshot existed, and null shows as "Sin
+ * identificar". Each sale keeps its own unit_price snapshot, so price
+ * changes mid-shift are respected row by row.
  */
 export function buildShiftReport(sales: SaleWithProduct[]): ShiftReportData {
   const soldMap = new Map<string, ReportLine>()
@@ -113,24 +118,31 @@ export function buildShiftReport(sales: SaleWithProduct[]): ShiftReportData {
   const adjustedMap = new Map<string, AdjustedLine>()
 
   for (const sale of sales) {
+    // Sold lines group by product only; cortesías also split by recipient
+    // (custom name, else VIP name, else null = unidentified).
+    const recipient = sale.is_invitation
+      ? (sale.courtesy_name ?? sale.vip_customers?.name ?? null)
+      : null
+    const groupKey = sale.is_invitation ? `${sale.product_id}|${recipient ?? ''}` : sale.product_id
     const target = sale.is_invitation ? invitationMap : soldMap
     // The override pins the sale price; without one, the catalog snapshot rules.
     // Cortesías keep their list price: the report values them as gifted.
     const effective = sale.price_override ?? sale.unit_price
-    const line = target.get(sale.product_id) ?? {
+    const line = target.get(groupKey) ?? {
       productId: sale.product_id,
       name: sale.products.name,
       quantity: 0,
       unitPrice: sale.unit_price,
       subtotal: 0,
     }
+    if (sale.is_invitation) line.recipient = recipient
     line.quantity += sale.quantity
     line.subtotal += sale.quantity * effective
     line.unitPrice = effective
     if (!sale.is_invitation && sale.price_override !== null) {
       line.catalogUnitPrice = sale.unit_price
     }
-    target.set(sale.product_id, line)
+    target.set(groupKey, line)
 
     if (!sale.is_invitation && sale.price_override !== null && sale.price_override < sale.unit_price) {
       // One row per distinct (product, catalog price, agreed price): a row must

@@ -42,6 +42,8 @@ export interface Sale {
   /** Snapshot taken at sale time; reports never read the product flag. */
   is_invitation: boolean
   vip_customer_id: string | null
+  /** Resolved cortesía recipient snapshot (custom name, else VIP name); null = unidentified. */
+  courtesy_name: string | null
   /** Catalog price at insert time (audit reference). */
   price_override: number | null
   /** Open account the sale was noted into; null for the loose comanda. */
@@ -62,6 +64,8 @@ export interface Account {
 /** Sale row with its product embedded (PostgREST select). */
 export interface SaleWithProduct extends Sale {
   products: Pick<Product, 'name' | 'price'>
+  /** VIP embed used to name legacy cortesías recorded before courtesy_name existed. */
+  vip_customers?: { name: string } | null
 }
 
 /** Shift row with bartender name and its sales embedded. */
