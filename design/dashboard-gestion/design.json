@@ -1,0 +1,27 @@
+{
+  "title": "Panel de gestión (Dashboard)",
+  "brief": "Vista de Dashboard para los roles Encargado y Admin de La Barra (nunca visible para Bartender). Mide y permite actuar con datos que la app ya calcula (web/src/lib/report.ts): recaudado por rango (hoy / 7 / 30 días) con split venta suelta vs. cuentas, cortesías regaladas (unidades y valor), descuentos por precio acordado, turnos cerrados con bartender y horario, top de productos (vendidos, recaudado, cortesía) y cuentas abiertas a cobrar (subtotal por cuenta, VIP o fiada). El tab 'Panel' se suma a la bottom bar de EncargadoHome; el rol Admin mantiene además su tab de Usuarios. Tres direcciones: muro de gestión desktop, tab Panel dentro de la app móvil, y cobranzas primero.",
+  "artboards": [
+    {
+      "file": "01-panel-mando.html",
+      "title": "Panel de mando (desktop)",
+      "tradeoff": "Densidad máxima tipo muro de gestión con gráfico diario y tabla completa; no entra en la navegación móvil actual de la app",
+      "width": 1180,
+      "height": 1100
+    },
+    {
+      "file": "02-panel-movil.html",
+      "title": "Tab Panel en la app (móvil)",
+      "tradeoff": "Continuidad total con la app real (AppHeader, cards, bottom bar con 'Panel' activo) y jerarquía balanceada; menos información a la vista que el escritorio",
+      "width": 390,
+      "height": 1060
+    },
+    {
+      "file": "03-cobranzas-primero.html",
+      "title": "Cobranzas primero (móvil)",
+      "tradeoff": "Pone el dinero en riesgo arriba de todo (cuentas abiertas VIP/fiadas como comandas) con turno activo en vivo; recaudado y productos quedan secundarios",
+      "width": 390,
+      "height": 1000
+    }
+  ]
+}

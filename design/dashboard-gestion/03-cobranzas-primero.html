@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=390" />
+<title>La Barra — Panel · cobranzas primero (móvil)</title>
+<style>
+  :root {
+    --color-papel: #fbf7ef;
+    --color-carta: #ffffff;
+    --color-tinta: #231c12;
+    --color-tinta-suave: #7a6f5c;
+    --color-hair: #e3d9c6;
+    --color-hair-fuerte: #cfc4ac;
+    --color-rojo: #b3402a;
+    --color-verde: #1f6e43;
+    --color-crema: #efe8d9;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--color-papel); color: var(--color-tinta); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  .frame { position: relative; width: 390px; background: var(--color-papel); }
+  :focus-visible { outline: 2px solid var(--color-rojo); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+
+  .apphead { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 12px; border-bottom: 1px solid var(--color-hair); }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .me { display: flex; align-items: center; gap: 10px; }
+  .role { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-tinta-suave); }
+  .avatar { width: 32px; height: 32px; border-radius: 999px; background: var(--color-crema); border: 1px solid var(--color-hair-fuerte); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+
+  .content { padding: 18px 20px 104px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: 0.01em; }
+  .role-chip { padding: 3px 10px; border: 1px solid var(--color-hair-fuerte); border-radius: 999px; background: var(--color-crema); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-tinta-suave); white-space: nowrap; }
+  .micro { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-tinta-suave); }
+  h2 { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* Hero oscuro: el dinero en riesgo arriba de todo */
+  .hero { margin-top: 14px; background: var(--color-tinta); color: var(--color-papel); border-radius: 10px; box-shadow: 0 6px 18px rgba(60,45,20,0.18); padding: 18px 18px 16px; }
+  .hero .micro { color: rgba(251, 247, 239, 0.72); }
+  .hero .value { margin-top: 6px; font-family: var(--font-mono); font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .hero .meta { margin-top: 6px; font-size: 12px; color: rgba(251, 247, 239, 0.72); font-variant-numeric: tabular-nums; }
+  .hero .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 14px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--color-papel); color: var(--color-tinta); font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; font-family: inherit; text-decoration: none; }
+
+  .live { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; background: var(--color-carta); border: 1px solid var(--color-hair); border-radius: 10px; box-shadow: 0 6px 18px rgba(60,45,20,0.10); padding: 12px 16px; }
+  .live .dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--color-verde); margin-right: 7px; animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  .live .who { font-size: 13px; font-weight: 600; }
+  .live .who span { display: block; font-weight: 400; font-family: var(--font-mono); font-size: 11px; color: var(--color-tinta-suave); margin-top: 2px; }
+  .live .sum { text-align: right; font-family: var(--font-mono); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .live .sum small { display: block; font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-tinta-suave); }
+
+  .minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .mini { background: var(--color-carta); border: 1px solid var(--color-hair); border-radius: 10px; box-shadow: 0 6px 18px rgba(60,45,20,0.10); padding: 10px 12px; }
+  .mini .value { margin-top: 5px; font-family: var(--font-mono); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .mini .value.gift { color: var(--color-rojo); }
+  .mini .meta { margin-top: 2px; font-size: 11px; color: var(--color-tinta-suave); font-variant-numeric: tabular-nums; }
+
+  /* Cuentas como comandas: corte punteado, mono */
+  .ticket { position: relative; background: var(--color-carta); border: 1px solid var(--color-hair); border-radius: 10px; box-shadow: 0 6px 18px rgba(60,45,20,0.10); padding: 14px 16px; margin-top: 12px; }
+  .ticket + .ticket { margin-top: 10px; }
+  .ticket::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; border-top: 2px dashed var(--color-hair-fuerte); }
+  .ticket .cardhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .ticket .who b { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .tag { padding: 2px 7px; border-radius: 999px; background: var(--color-crema); border: 1px solid var(--color-hair-fuerte); font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-tinta-suave); }
+  .ticket .detail { margin-top: 5px; font-family: var(--font-mono); font-size: 11px; color: var(--color-tinta-suave); font-variant-numeric: tabular-nums; }
+  .ticket .subtotal { font-family: var(--font-mono); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cardhead .label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .card { background: var(--color-carta); border: 1px solid var(--color-hair); border-radius: 10px; box-shadow: 0 6px 18px rgba(60,45,20,0.10); padding: 14px 16px; margin-top: 14px; }
+  .rows { list-style: none; padding: 0; margin-top: 4px; }
+  .rows li { display: grid; grid-template-columns: 1fr auto 12px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--color-hair); min-height: 48px; }
+  .rows li:last-child { border-bottom: none; }
+  .rows .who b { font-size: 13px; font-weight: 600; }
+  .rows .who span { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--color-tinta-suave); margin-top: 2px; }
+  .rows .money { text-align: right; font-family: var(--font-mono); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rows .money small { display: block; font-weight: 400; font-size: 11px; color: var(--color-rojo); }
+  .chev { width: 12px; height: 12px; color: var(--color-hair-fuerte); }
+
+  .prods { list-style: none; padding: 0; margin-top: 4px; }
+  .prods li { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px dashed var(--color-hair); }
+  .prods li:last-child { border-bottom: none; }
+  .prods .name { font-size: 13px; font-weight: 600; }
+  .prods .qty { font-size: 12px; color: var(--color-tinta-suave); font-variant-numeric: tabular-nums; }
+  .prods .sum { font-family: var(--font-mono); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .bottombar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; background: var(--color-carta); border-top: 1px solid var(--color-hair); padding: 6px 8px 14px; }
+  .bottombar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; padding: 6px 2px; border-radius: 8px; text-decoration: none; color: var(--color-tinta-suave); font-size: 10px; font-weight: 600; letter-spacing: 0.02em; }
+  .bottombar a[aria-current="page"] { color: var(--color-tinta); }
+  .bottombar svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="apphead">
+    <p class="brand">La Barra</p>
+    <div class="me">
+      <span class="role">Encargado</span>
+      <span class="avatar" aria-hidden="true">RB</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="head">
+      <h1>Panel</h1>
+      <span class="role-chip">Encargado y Admin</span>
+    </div>
+
+    <section class="hero" aria-labelledby="t-cobrar">
+      <p class="micro" id="t-cobrar">Por cobrar ahora</p>
+      <p class="value">9.460 €</p>
+      <p class="meta">2 cuentas abiertas · VIP y fiadas · actualizado 21:42</p>
+      <a class="btn" href="#">Ir a las cuentas</a>
+    </section>
+
+    <p class="live">
+      <span class="who"><span class="dot" aria-hidden="true"></span>Turno activo — Maxi Beltrán<span>abrió 20:58 · cobrando en barra</span></span>
+      <span class="sum">2.140 €<small>hoy, su turno</small></span>
+    </p>
+
+    <div class="minis" aria-label="Resumen de hoy">
+      <div class="mini">
+        <p class="micro">Recaudado</p>
+        <p class="value">6.820 €</p>
+        <p class="meta">hoy</p>
+      </div>
+      <div class="mini">
+        <p class="micro">Cortesías</p>
+        <p class="value gift">810 €</p>
+        <p class="meta">12 unidades</p>
+      </div>
+      <div class="mini">
+        <p class="micro">Descuentos</p>
+        <p class="value">−310 €</p>
+        <p class="meta">5 precios acordados</p>
+      </div>
+    </div>
+
+    <section aria-labelledby="t-cuentas">
+      <p class="micro" id="t-cuentas" style="margin-top:18px">Cuentas abiertas · cobrar antes del cierre</p>
+
+      <div class="ticket">
+        <div class="cardhead">
+          <span class="who"><b>Valentina Rossi <span class="tag">VIP</span></b></span>
+          <span class="subtotal">6.480 €</span>
+        </div>
+        <p class="detail">abierta 21:05 · 5 ítems · 2 cortesías (−380 €)</p>
+      </div>
+
+      <div class="ticket">
+        <div class="cardhead">
+          <span class="who"><b>Juan Paz <span class="tag">Fiada</span></b></span>
+          <span class="subtotal">2.980 €</span>
+        </div>
+        <p class="detail">abierta 21:31 · 3 ítems</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t-turnos">
+      <h2 id="t-turnos">Últimos turnos cerrados</h2>
+      <ul class="rows">
+        <li>
+          <span class="who"><b>Lucía Ferrari</b><span>vie 27 · 20:45 → 02:40</span></span>
+          <span class="money">10.940 €<small>cortesías − 980 €</small></span>
+          <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </li>
+        <li>
+          <span class="who"><b>Sofía Predi</b><span>vie 27 · 19:40 → 01:05</span></span>
+          <span class="money">8.410 €<small>cortesías − 760 €</small></span>
+          <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="t-productos">
+      <h2 id="t-productos">Top productos de hoy</h2>
+      <ul class="prods">
+        <li>
+          <span class="name">Cerveza rubia</span>
+          <span class="qty">38 u</span>
+          <span class="sum">3.230 €</span>
+        </li>
+        <li>
+          <span class="name">Fernet cola</span>
+          <span class="qty">14 u</span>
+          <span class="sum">1.680 €</span>
+        </li>
+        <li>
+          <span class="name">Gin tónica</span>
+          <span class="qty">9 u</span>
+          <span class="sum">1.260 €</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <nav class="bottombar" aria-label="Navegación principal">
+    <a href="#" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="3" width="8" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="12" width="8" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="15" width="8" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      Panel
+    </a>
+    <a href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.2 7.5a4 4 0 0 1-3.8 3.5h-.1a4 4 0 0 1-3.8-3.5L7 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 14v5m-3 2h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      Turno
+    </a>
+    <a href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v3.2c0 .9.5 1.6 1.1 2.3.9 1 1.4 2 1.4 3.5v9a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-9c0-1.5.5-2.5 1.4-3.5.6-.7 1.1-1.4 1.1-2.3V2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      Productos
+    </a>
+    <a href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      Turnos
+    </a>
+    <a href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      Clientes
+    </a>
+  </nav>
+</div>
+</body>
+</html>

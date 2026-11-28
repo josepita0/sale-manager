@@ -32,6 +32,8 @@ Micro-labels: `10px`, `font-semibold`, `uppercase`, `tracking 0.14em`, color `ti
 - Botón primario: fondo `tinta`, texto `papel`, `uppercase`, `13px bold`, `tracking 0.05em`, `rounded-lg`, `disabled: opacity 0.5`.
 - Error: borde `rojo/40`, fondo `rojo/5`, texto `rojo`, `rounded-lg`.
 - Foco visible: `outline 2px solid var(--color-rojo)`, `offset 2px`.
+- Escena de login (comanda de ingreso): fondo de rayas diagonales sobre `papel` (`.login-stage`), lámparas colgantes y estantería de botellas en `crema` / `carta` / `rojo`; ticket con corte punteado (`.login-cut`) y código de barras en `tinta` (`.login-barcode`). Fuente: bloque «Login: comanda de ingreso» en `web/src/styles.css`.
+- Tablas de datos: encabezados en micro-label, filas separadas por borde dashed `hair`, totales en `font-mono` con `tabular-nums` (observado en `ShiftReport.tsx`).
 
 ## Movimiento
 
@@ -42,5 +44,9 @@ Micro-labels: `10px`, `font-semibold`, `uppercase`, `tracking 0.14em`, color `ti
 | `fade-in` / `fade-out` | 180ms / 160ms | Overlays |
 | `pop-in` | 180ms | Aparición de cards |
 | `toast-in` | 200ms | Notificaciones |
+| `panel-in` | 150ms, `ease-out` | Contenido de tabs y paneles (`anim-panel-in`, usado por EncargadoHome) |
+| `line-in` | 150ms, `ease-out` | Filas o líneas que entran desde arriba |
+| `slide-down-in` | 180ms, `ease-out` | Dropdowns que bajan |
+| `badge-pop` | 150ms | Pulso de badges y notificaciones |
 
 `prefers-reduced-motion: reduce` fuerza todas las animaciones a 1ms.

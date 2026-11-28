@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "03-cobranzas-primero.html",
+  "handoffs": {
+    "03-cobranzas-primero.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-28T15:29:17.096Z",
+      "startedAt": "2026-11-28T15:29:20.352Z",
+      "implementedAt": "2026-11-28T15:32:01.639Z",
+      "note": "Panel tab implementado: lib/panel.ts (lógica pura con 7 tests), EncargadoPanel.tsx (hero Por cobrar + turno activo + minis + comandas de cuentas + turnos + top productos) y tab Panel primero en la bottom bar (Encargado/Admin). 104 tests, tsc y build OK.",
+      "previewUrl": "http://localhost:5173/"
+    }
+  }
+}
