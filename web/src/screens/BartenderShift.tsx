@@ -10,6 +10,7 @@ import {
   looseLines,
   pendingCount,
   readTicket,
+  resolvedCourtesyName,
   ticketStorageKey,
   validatePriceOverride,
   visibleSales,
@@ -362,12 +363,12 @@ export function BartenderShift({ profile, embedded = false }: Props) {
     setBusy(true)
     setError(null)
     // Resolved recipient snapshot: the typed guest name wins, else the VIP's
-    // current name; null = unidentified (shows as "Sin identificar").
+    // current name; ventas never carry one and a CHECK-violating length is
+    // dropped (cortesía stays registrable, shows "Sin identificar").
     const courtesyName = (line: TicketLine): string | null => {
-      const custom = line.guestName?.trim()
-      if (custom) return custom
       const vipId = line.vipCustomerId ?? fallbackVipId
-      return vipCustomers.find((v) => v.id === vipId)?.name ?? null
+      const vipName = vipCustomers.find((v) => v.id === vipId)?.name ?? null
+      return resolvedCourtesyName(line.is_invitation, line.guestName, vipName)
     }
     const { data, error } = await supabase
       .from('sales')

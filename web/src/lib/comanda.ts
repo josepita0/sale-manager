@@ -75,6 +75,25 @@ export function validatePriceOverride(
   return { price, error: null }
 }
 
+/**
+ * Resolved cortesía recipient for the sales insert: only cortesías carry a
+ * recipient (the typed guest name wins over the VIP's current name; null =
+ * unidentified), and a name that would violate the DB CHECK (80 chars) is
+ * dropped instead of failing the whole cortesía insert.
+ */
+export function resolvedCourtesyName(
+  isInvitation: boolean,
+  guestName: string | null | undefined,
+  vipName: string | null | undefined,
+): string | null {
+  if (!isInvitation) return null
+  const custom = guestName?.trim()
+  if (custom) return custom.length <= 80 ? custom : null
+  const vip = vipName?.trim()
+  if (vip) return vip.length <= 80 ? vip : null
+  return null
+}
+
 /** Sets (or clears with null) the price override of one pending group. */
 export function editLinePrice(lines: TicketLine[], key: string, priceOverride: number | null): TicketLine[] {
   return lines.map((line) => (line.key === key ? { ...line, priceOverride } : line))
