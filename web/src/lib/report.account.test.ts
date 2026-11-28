@@ -133,5 +133,8 @@ describe('buildAccountReport', () => {
     expect(report[0].subtotal).toBe(0)
     expect(report[0].courtesyCount).toBe(1)
     expect(report[0].courtesyGifted).toBe(3000)
+    // A no-recipient in-account cortesía keeps recipient null: the view renders it
+    // as "Sin identificar" (S26's standing identification requirement).
+    expect(report[0].courtesyLines[0].recipient).toBe(null)
   })
 })

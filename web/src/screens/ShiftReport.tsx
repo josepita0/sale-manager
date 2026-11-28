@@ -172,9 +172,9 @@ export function ShiftReport({ shiftId }: Props) {
                         <span className="text-tinta">
                           <span className="font-semibold">{line.name}</span> ×{' '}
                           {line.quantity}
-                          {line.recipient != null && (
-                            <span className="text-[11px] text-tinta-suave"> · para {line.recipient}</span>
-                          )}
+                          <span className="text-[11px] text-tinta-suave">
+                            {' '}· para {line.recipient ?? 'Sin identificar'}
+                          </span>
                         </span>
                         <span className="font-mono text-[12px] tabular-nums text-tinta-suave">
                           regalado {formatMoney(line.subtotal)}
