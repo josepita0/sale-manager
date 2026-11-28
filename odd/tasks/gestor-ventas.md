@@ -68,9 +68,9 @@ S26. Usuario: "en la seccion de cortesia, cuando la vamos a cargar cortesia en a
 - T32 (S23) verificación: suite + build, assess del candidato, commits por unidad
 - T33 (S24) web: BottomBar con slots [items0, items1, MENÚ, items2, items3] cuando items > 4 + sidebar lateral reutilizando Drawer (identidad con iniciales/nombre/rol, pestañas de rebalse, indicador oculto si la activa es de rebalse); bartender con 4 pestañas sin cambio — artboard gestor-barra-ui/02-comanda-clara.html como spec visual — commit pendiente
 - T34 (S25) web: lib/table.ts (filterRows/paginate/pageButtons, RED→GREEN 8 tests) + components/DataTable (buscador, chips de filtro, tabla con pager y contador de rango, 3 estados vacíos, skeleton) + wiring Productos/VIP/Usuarios con columnas, búsqueda y filtros propios (Estado / Estado / Rol) — commit pendiente
-- T35 (S26) db+lib: migration 0010_courtesy_guest_name.sql + types (Sale.courtesy_name, embed vip_customers en SaleWithProduct) + comanda (TicketLine.guestName en la clave de agrupación) + report (cortesías agrupadas por producto+destinatario, ReportLine.recipient con fallback join VIP para filas legacy) — tests RED→GREEN — commit
-- T36 (S26) web: input "Nombre (opcional)" en la sheet de cortesía + insert con courtesy_name resuelto (custom → VIP → null), filas "Cortesías registradas" con destinatario y − por destinatario, columna "Para" en la tabla de cortesías de ShiftReport — commit
-- T37 (S26) verificación y cierre: suite + build, docs (README: destinatario de cortesías + rango de migraciones "0001 a 0010" + fila sales; privacidad: "o nombre indicado"), commits por unidad, assess/revisión nativa del candidato
+- T35 (S26) db+lib: migration 0010_courtesy_guest_name.sql + types (Sale.courtesy_name, embed vip_customers en SaleWithProduct) + comanda (TicketLine.guestName en la clave de agrupación) + report (cortesías agrupadas por producto+destinatario, ReportLine.recipient con fallback join VIP para filas legacy) — tests RED→GREEN — commit f463c90
+- T36 (S26) web: input "Nombre (opcional)" en la sheet de cortesía + insert con courtesy_name resuelto (custom → VIP → null), filas "Cortesías registradas" con destinatario y − por destinatario, columna "Para" en la tabla de cortesías de ShiftReport — commit 5fe8973
+- T37 (S26) verificación y cierre: suite + build, docs (README: destinatario de cortesías + rango de migraciones "0001 a 0010" + fila sales; privacidad: "o nombre indicado"), commits por unidad, assess/revisión nativa del candidato — docs commit b2fab8a
 
 ## Log
 
