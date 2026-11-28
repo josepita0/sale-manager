@@ -12,6 +12,7 @@ function sale(overrides: Partial<SaleWithProduct>): SaleWithProduct {
     unit_price: 3,
     is_invitation: false,
     vip_customer_id: null,
+    courtesy_name: null,
     account_id: null,
     created_at: '2026-01-01T00:00:00Z',
     price_override: null,

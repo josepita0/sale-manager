@@ -86,6 +86,16 @@ describe('enqueueLine', () => {
     expect(lines).toHaveLength(5)
     expect(new Set(lines.map((l) => l.key)).size).toBe(5)
   })
+
+  it('no mezcla cortesías del mismo producto con nombres custom distintos', () => {
+    let lines = enqueueLine([], item({ is_invitation: true, guestName: 'Juan' }))
+    lines = enqueueLine(lines, item({ is_invitation: true, guestName: 'Juan' }))
+    lines = enqueueLine(lines, item({ is_invitation: true, guestName: 'Ana' }))
+    lines = enqueueLine(lines, item({ is_invitation: true }))
+    expect(lines).toHaveLength(3)
+    expect(lines.find((l) => l.guestName === 'Juan')?.qty).toBe(2)
+    expect(lines.find((l) => l.guestName == null)?.qty).toBe(1)
+  })
 })
 
 describe('montos de la comanda', () => {
@@ -161,5 +171,23 @@ describe('visibleSales', () => {
     const sales = [sale('suelta', null), sale('abierta', 'acc-1'), sale('cerrada', 'acc-2')]
     const visible = visibleSales(sales, new Set(['acc-1']))
     expect(visible.map((s) => s.id)).toEqual(['suelta', 'cerrada'])
+  })
+})
+
+describe('resolvedCourtesyName', () => {
+  it('solo llena el destinatario en cortesías, gana el nombre custom y nada supera 80 chars', async () => {
+    const { resolvedCourtesyName } = await import('./comanda')
+    // Las ventas normales nunca llevan destinatario de cortesía.
+    expect(resolvedCourtesyName(false, 'Juan', 'VIP Ana')).toBeNull()
+    expect(resolvedCourtesyName(false, null, 'VIP Ana')).toBeNull()
+    // En cortesías: el nombre custom gana sobre el VIP; sin ambos, null.
+    expect(resolvedCourtesyName(true, 'Juan', 'VIP Ana')).toBe('Juan')
+    expect(resolvedCourtesyName(true, '   ', 'VIP Ana')).toBe('VIP Ana')
+    expect(resolvedCourtesyName(true, null, 'VIP Ana')).toBe('VIP Ana')
+    expect(resolvedCourtesyName(true, null, null)).toBeNull()
+    // Un nombre que violaría el CHECK de la BD (80) no se guarda: cortesía sin identificar.
+    const largo = 'x'.repeat(81)
+    expect(resolvedCourtesyName(true, largo, null)).toBeNull()
+    expect(resolvedCourtesyName(true, null, largo)).toBeNull()
   })
 })

@@ -1,9 +1,9 @@
 /**
  * Pending comanda (ticket) of the shift. Nothing here is persisted in
  * Postgres until the bartender registers the comanda / an account.
- * Lines are grouped by product + kind (venta/cortesía) + VIP + the
- * account they are being noted into, so tapping the same product twice
- * bumps the quantity instead of adding a row.
+ * Lines are grouped by product + kind (venta/cortesía) + recipient (guest
+ * name, else VIP) + the account they are being noted into, so tapping the
+ * same product twice bumps the quantity instead of adding a row.
  */
 export interface TicketLine {
   key: string
@@ -14,6 +14,8 @@ export interface TicketLine {
   priceOverride?: number | null
   is_invitation: boolean
   vipCustomerId: string | null
+  /** Custom recipient typed for a cortesía (no VIP needed); ventas never set it. */
+  guestName?: string | null
   accountId: string | null
   qty: number
 }
@@ -27,11 +29,15 @@ export function ticketStorageKey(shiftId: string): string {
 }
 
 function lineKey(item: NewTicketLine): string {
+  // Segment 4 is the recipient identity: a typed guest name wins over the
+  // VIP (matching the courtesy_name resolution at insert), so cortesías for
+  // different people never merge. Old saved tickets (no guestName) keep
+  // their exact previous keys.
   return [
     item.accountId ?? 'suelta',
     item.productId,
     item.is_invitation ? 'cortesia' : 'venta',
-    item.vipCustomerId ?? '',
+    item.guestName ?? item.vipCustomerId ?? '',
   ].join('|')
 }
 
@@ -67,6 +73,25 @@ export function validatePriceOverride(
     return { price: null, error: `Solo se puede bajar del precio de carta (${catalogPrice}).` }
   }
   return { price, error: null }
+}
+
+/**
+ * Resolved cortesía recipient for the sales insert: only cortesías carry a
+ * recipient (the typed guest name wins over the VIP's current name; null =
+ * unidentified), and a name that would violate the DB CHECK (80 chars) is
+ * dropped instead of failing the whole cortesía insert.
+ */
+export function resolvedCourtesyName(
+  isInvitation: boolean,
+  guestName: string | null | undefined,
+  vipName: string | null | undefined,
+): string | null {
+  if (!isInvitation) return null
+  const custom = guestName?.trim()
+  if (custom) return custom.length <= 80 ? custom : null
+  const vip = vipName?.trim()
+  if (vip) return vip.length <= 80 ? vip : null
+  return null
 }
 
 /** Sets (or clears with null) the price override of one pending group. */

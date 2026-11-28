@@ -19,6 +19,7 @@ const sale = (
   unit_price: 1000,
   is_invitation: false,
   vip_customer_id: null,
+  courtesy_name: null,
   price_override: null,
   account_id: null,
   created_at: '',

@@ -25,7 +25,7 @@ datos que registra son los mínimos para su función:
 | --- | --- | --- |
 | **Cuentas de personal** | email, nombre, rol, contraseña (guardada cifrada por el proveedor de autenticación) | Lo carga el admin al crear la cuenta |
 | **Turnos y ventas** | productos vendidos, montos, hora, asociados al usuario que abrió el turno | Registro automático del uso |
-| **Cortesías** | producto regalado y, si corresponde, cliente VIP destinatario | Registro del bartender |
+| **Cortesías** | producto regalado y, si corresponde, destinatario: cliente VIP o nombre indicado a mano | Registro del bartender |
 | **Clientes VIP** | nombre (y solo los datos que el encargado decida cargar) | Lo carga el encargado |
 | **Cuentas abiertas** | nombre libre escrito al abrir la cuenta | Lo escribe el bartender |
 
