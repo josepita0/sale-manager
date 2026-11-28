@@ -6,3 +6,6 @@ dist/
 .DS_Store
 *.log
 supabase/.temp/
+
+# tsc -b incremental build artifact
+web/*.tsbuildinfo
