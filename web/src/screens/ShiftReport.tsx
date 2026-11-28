@@ -21,7 +21,7 @@ export function ShiftReport({ shiftId }: Props) {
     setError(null)
     supabase
       .from('shifts')
-      .select('*, profiles(full_name), sales(*, products(name, price)), accounts(id, name)')
+      .select('*, profiles(full_name), sales(*, products(name, price), vip_customers(name)), accounts(id, name)')
       .eq('id', shiftId)
       .single()
       .then(({ data, error }) => {
@@ -200,15 +200,19 @@ export function ShiftReport({ shiftId }: Props) {
             <thead>
               <tr className="text-left text-[10px] font-semibold tracking-[0.14em] text-tinta-suave uppercase">
                 <th className="py-1.5 pr-2 font-semibold">Producto</th>
+                <th className="px-1.5 py-1.5 font-semibold">Para</th>
                 <th className="px-1.5 py-1.5 text-right font-semibold">Cant.</th>
                 <th className="py-1.5 pl-2 text-right font-semibold">Regalado</th>
               </tr>
             </thead>
             <tbody>
               {report.invitations.map((line) => (
-                <tr key={line.productId} className="border-b border-dashed border-hair">
+                <tr key={`${line.productId}|${line.recipient ?? ''}`} className="border-b border-dashed border-hair">
                   <td className="py-2 pr-2 font-semibold text-tinta">
                     {line.name} <span className="text-[11px] font-semibold text-rojo">· cortesía</span>
+                  </td>
+                  <td className="px-1.5 py-2 text-[12px] text-tinta-suave">
+                    {line.recipient ?? 'Sin identificar'}
                   </td>
                   <td className="px-1.5 py-2 text-right font-mono tabular-nums text-tinta">
                     × {line.quantity}
@@ -221,7 +225,7 @@ export function ShiftReport({ shiftId }: Props) {
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-solid border-tinta">
-                <td className="py-2.5 font-bold text-tinta" colSpan={2}>
+                <td className="py-2.5 font-bold text-tinta" colSpan={3}>
                   Total cortesías ({report.invitationsCount})
                 </td>
                 <td className="py-2.5 text-right font-mono font-bold tabular-nums text-rojo">

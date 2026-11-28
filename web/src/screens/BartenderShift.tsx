@@ -214,6 +214,7 @@ export function BartenderShift({ profile, embedded = false }: Props) {
   const [vipCustomers, setVipCustomers] = useState<VipCustomer[]>([])
   const [vipPicker, setVipPicker] = useState<Product | null>(null)
   const [vipCustomerId, setVipCustomerId] = useState('')
+  const [guestName, setGuestName] = useState('')
   // Cortesía is decided per sale: the Venta/Cortesía toggle picks what
   // the next product taps note into the comanda as.
   const [gifting, setGifting] = useState(false)
@@ -313,7 +314,12 @@ export function BartenderShift({ profile, embedded = false }: Props) {
     setBusy(false)
   }
 
-  function noteProduct(product: Product, isInvitation: boolean, vipId: string | null) {
+  function noteProduct(
+    product: Product,
+    isInvitation: boolean,
+    vipId: string | null,
+    customGuestName: string | null = null,
+  ) {
     if (!shift || shift.status !== 'open') return
     commitLines(
       enqueueLine(lines, {
@@ -322,6 +328,7 @@ export function BartenderShift({ profile, embedded = false }: Props) {
         price: product.price,
         is_invitation: isInvitation,
         vipCustomerId: vipId,
+        guestName: customGuestName,
         accountId: activeAccountId,
       }),
     )
@@ -330,6 +337,7 @@ export function BartenderShift({ profile, embedded = false }: Props) {
   function handleProductTap(product: Product) {
     if (gifting) {
       setVipCustomerId('')
+      setGuestName('')
       setVipPicker(product)
       return
     }
@@ -353,6 +361,14 @@ export function BartenderShift({ profile, embedded = false }: Props) {
     if (!shift || shift.status !== 'open' || busy || target.length === 0) return false
     setBusy(true)
     setError(null)
+    // Resolved recipient snapshot: the typed guest name wins, else the VIP's
+    // current name; null = unidentified (shows as "Sin identificar").
+    const courtesyName = (line: TicketLine): string | null => {
+      const custom = line.guestName?.trim()
+      if (custom) return custom
+      const vipId = line.vipCustomerId ?? fallbackVipId
+      return vipCustomers.find((v) => v.id === vipId)?.name ?? null
+    }
     const { data, error } = await supabase
       .from('sales')
       .insert(
@@ -364,6 +380,7 @@ export function BartenderShift({ profile, embedded = false }: Props) {
           price_override: line.priceOverride ?? null,
           is_invitation: line.is_invitation,
           vip_customer_id: line.vipCustomerId ?? fallbackVipId,
+          courtesy_name: courtesyName(line),
           account_id: accountId,
         })),
       )
@@ -413,11 +430,18 @@ export function BartenderShift({ profile, embedded = false }: Props) {
     toast('Cuenta registrada ✓')
   }
 
-  async function removeOne(productId: string, isInvitation: boolean) {
+  async function removeOne(productId: string, isInvitation: boolean, recipient: string | null = null) {
     if (!shift || shift.status !== 'open' || busy) return
+    const recipientOf = (s: Sale) =>
+      s.courtesy_name ?? vipCustomers.find((v) => v.id === s.vip_customer_id)?.name ?? null
     const row = [...countableSales]
       .reverse()
-      .find((s) => s.product_id === productId && s.is_invitation === isInvitation)
+      .find(
+        (s) =>
+          s.product_id === productId &&
+          s.is_invitation === isInvitation &&
+          recipientOf(s) === recipient,
+      )
     if (!row) return
     setBusy(true)
     const { error } = await supabase.from('sales').delete().eq('id', row.id)
@@ -686,7 +710,7 @@ export function BartenderShift({ profile, embedded = false }: Props) {
         ))
       : report.invitations.map((line) => (
           <div
-            key={line.productId}
+            key={`${line.productId}|${line.recipient ?? ''}`}
             className="flex items-center justify-between gap-3 border-b border-dashed border-hair py-2.5"
           >
             <div>
@@ -695,10 +719,13 @@ export function BartenderShift({ profile, embedded = false }: Props) {
                 × {line.quantity} · <span className="font-semibold text-rojo">cortesía</span> ·
                 regalado {formatMoney(line.subtotal)}
               </p>
+              <p className="mt-0.5 text-[11px] text-tinta-suave">
+                Para: <b className="font-semibold text-tinta">{line.recipient ?? 'Sin identificar'}</b>
+              </p>
             </div>
             <button
               type="button"
-              onClick={() => void removeOne(line.productId, true)}
+              onClick={() => void removeOne(line.productId, true, line.recipient ?? null)}
               disabled={busy}
               aria-label={`Descontar una cortesía de ${line.name} registrada`}
               className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-tinta text-[17px] text-tinta before:absolute before:-inset-1 before:rounded-lg before:content-[''] disabled:opacity-40"
@@ -1111,7 +1138,7 @@ export function BartenderShift({ profile, embedded = false }: Props) {
         open={vipPicker !== null}
         title={vipPicker ? `Cortesía: ${vipPicker.name}` : 'Cortesía'}
         heading={vipPicker ? `Cortesía: ${vipPicker.name}` : null}
-        subtitle="¿Para qué cliente VIP es? (opcional)"
+        subtitle="¿Para quién es? Elegí un cliente VIP o anotá un nombre (opcional)"
         onClose={() => setVipPicker(null)}
       >
         {vipPicker ? (
@@ -1129,6 +1156,23 @@ export function BartenderShift({ profile, embedded = false }: Props) {
                 </option>
               ))}
             </select>
+            <div className="mt-3.5">
+              <label
+                htmlFor="cortesia-nombre"
+                className="mb-1.5 block text-[10px] font-semibold tracking-[0.14em] text-tinta-suave uppercase"
+              >
+                Nombre (opcional)
+              </label>
+              <input
+                id="cortesia-nombre"
+                type="text"
+                value={guestName}
+                onChange={(e) => setGuestName(e.target.value)}
+                placeholder="Ej.: Juan, Mesa 4…"
+                maxLength={80}
+                className="h-12 w-full rounded-lg border border-hair-fuerte bg-papel px-3.5 text-[15px] text-tinta"
+              />
+            </div>
             {vipCustomers.length === 0 && (
               <p className="mt-2 text-xs text-tinta-suave">
                 Todavía no hay clientes VIP cargados: el encargado los administra en “Clientes
@@ -1149,7 +1193,7 @@ export function BartenderShift({ profile, embedded = false }: Props) {
                   if (!vipPicker) return
                   const product = vipPicker
                   setVipPicker(null)
-                  noteProduct(product, true, vipCustomerId || null)
+                  noteProduct(product, true, vipCustomerId || null, guestName.trim() || null)
                 }}
                 disabled={busy}
                 className="min-h-12 flex-1 rounded-lg bg-rojo text-[13px] font-bold tracking-[0.05em] text-white uppercase transition-opacity disabled:opacity-50"
