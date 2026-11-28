@@ -434,7 +434,7 @@ export function BartenderShift({ profile, embedded = false }: Props) {
   async function removeOne(productId: string, isInvitation: boolean, recipient: string | null = null) {
     if (!shift || shift.status !== 'open' || busy) return
     const recipientOf = (s: Sale) =>
-      s.courtesy_name ?? vipCustomers.find((v) => v.id === s.vip_customer_id)?.name ?? null
+      s.is_invitation ? (s.courtesy_name ?? vipCustomers.find((v) => v.id === s.vip_customer_id)?.name ?? null) : null
     const row = [...countableSales]
       .reverse()
       .find(
