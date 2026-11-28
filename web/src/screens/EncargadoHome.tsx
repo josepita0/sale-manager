@@ -2,16 +2,18 @@ import { useState } from 'react'
 import { initials } from '../lib/format'
 import { ROLE_LABEL, type Profile } from '../lib/types'
 import { BottomBar, type BottomBarItem } from '../components/BottomBar'
-import { CajaIcon, CopaIcon, EstrellaIcon, RelojIcon, UsuariosIcon } from '../components/icons'
+import { BarrasIcon, CajaIcon, CopaIcon, EstrellaIcon, RelojIcon, UsuariosIcon } from '../components/icons'
 import { BartenderShift } from './BartenderShift'
 import { HistoryTab } from './EncargadoHistory'
+import { PanelTab } from './EncargadoPanel'
 import { ProductsTab } from './EncargadoProducts'
 import { UsersTab } from './EncargadoUsers'
 import { VipCustomersTab } from './EncargadoVipCustomers'
 
-type Tab = 'turno' | 'productos' | 'turnos' | 'clientes' | 'usuarios'
+type Tab = 'panel' | 'turno' | 'productos' | 'turnos' | 'clientes' | 'usuarios'
 
 const ITEMS: BottomBarItem[] = [
+  { key: 'panel', label: 'Panel', icon: <BarrasIcon className="h-full w-full" /> },
   { key: 'turno', label: 'Mi turno', icon: <CopaIcon className="h-full w-full" /> },
   { key: 'productos', label: 'Productos', icon: <CajaIcon className="h-full w-full" /> },
   { key: 'turnos', label: 'Turnos', icon: <RelojIcon className="h-full w-full" /> },
@@ -31,6 +33,9 @@ export function EncargadoHome({ profile }: { profile: Profile }) {
   return (
     <div className="pb-28">
       <div key={tab} className="anim-panel-in">
+        {tab === 'panel' && (
+          <PanelTab onGoAccounts={() => setTab('turno')} onOpenShifts={() => setTab('turnos')} />
+        )}
         {tab === 'turno' && <BartenderShift profile={profile} embedded />}
         {tab === 'productos' && <ProductsTab />}
         {tab === 'turnos' && <HistoryTab />}
