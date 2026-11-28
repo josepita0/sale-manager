@@ -34,12 +34,13 @@ export function PanelTab({ onGoAccounts, onOpenShifts }: Props) {
     const dayStart = new Date()
     dayStart.setHours(0, 0, 0, 0)
 
-    // Cuentas abiertas CON sus ventas embebidas en una sola lectura: la lista
-    // y el monto comparten la misma fuente y no dependen de una segunda query
-    // filtrada por .in() para el monto.
+    // Cuentas abiertas con sus ítems pendientes (account_items) y ventas
+    // embebidas en una sola lectura: la lista y el monto comparten fuente.
     const { data: accountRows, error: accountsError } = await supabase
       .from('accounts')
-      .select('*, vip_customers(name), sales(*, products(name, price), vip_customers(name))')
+      .select(
+        '*, vip_customers(name), account_items(*, products(name, price), vip_customers(name)), sales(*, products(name, price), vip_customers(name))',
+      )
       .eq('status', 'open')
       .order('created_at')
     if (accountsError) {
@@ -47,12 +48,20 @@ export function PanelTab({ onGoAccounts, onOpenShifts }: Props) {
       return
     }
     const accountRowsTyped = (accountRows ?? []) as unknown as Array<
-      PanelAccountRef & { sales?: SaleWithProduct[] }
+      PanelAccountRef & { sales?: SaleWithProduct[]; account_items?: SaleWithProduct[] }
     >
     const openAccounts: PanelAccountRef[] = accountRowsTyped.map(
-      ({ sales: _embeddedSales, ...account }) => account,
+      ({ sales: _embeddedSales, account_items: _embeddedItems, ...account }) => account,
     )
-    const accountSales: SaleWithProduct[] = accountRowsTyped.flatMap((row) => row.sales ?? [])
+    // Pendientes (account_items, el espejo que escribe la comanda) + ventas ya
+    // registradas contra cuentas abiertas (cierre fallido): la misma lógica de
+    // reportes las consume igual y cada fila cuenta una sola vez por account_id.
+    const accountSales: SaleWithProduct[] = [
+      ...accountRowsTyped.flatMap((row) =>
+        (row.account_items ?? []).map((item) => ({ ...item, account_id: row.id })),
+      ),
+      ...accountRowsTyped.flatMap((row) => row.sales ?? []),
+    ]
 
     const [activeRes, recentRes, todayRes] = await Promise.all([
       supabase

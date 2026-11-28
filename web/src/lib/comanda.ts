@@ -111,6 +111,55 @@ export function linesForAccount(lines: TicketLine[], accountId: string): TicketL
   return lines.filter((line) => line.accountId === accountId)
 }
 
+/** DB mirror row for one pending line of an open account (account_items). */
+export interface AccountItemInsert {
+  shift_id: string
+  account_id: string
+  product_id: string
+  quantity: number
+  unit_price: number
+  price_override: number | null
+  is_invitation: boolean
+  vip_customer_id: string | null
+  courtesy_name: string | null
+}
+
+/** Maps the pending lines of one open account to account_items rows: the DB
+ *  mirror the Panel reads. Open accounts never hold sales rows — the real
+ *  sales insert happens when the account is registered and closed — so this
+ *  mirror is what makes the pending amount visible from any device. */
+export function accountItemRows(
+  shiftId: string,
+  accountId: string,
+  lines: TicketLine[],
+  vipNameOf: (vipId: string | null) => string | null,
+): AccountItemInsert[] {
+  return lines.map((line) => ({
+    shift_id: shiftId,
+    account_id: accountId,
+    product_id: line.productId,
+    quantity: line.qty,
+    unit_price: line.price,
+    price_override: line.priceOverride ?? null,
+    is_invitation: line.is_invitation,
+    vip_customer_id: line.vipCustomerId,
+    courtesy_name: resolvedCourtesyName(
+      line.is_invitation,
+      line.guestName,
+      vipNameOf(line.vipCustomerId),
+    ),
+  }))
+}
+
+/** Content signature of pending lines, order-insensitive: lets commitLines
+ *  detect which accounts' mirrors changed without deep compares. */
+export function linesSignature(lines: TicketLine[]): string {
+  return lines
+    .map((line) => `${line.key}:${line.qty}:${line.priceOverride ?? ''}`)
+    .sort()
+    .join('|')
+}
+
 export function pendingCount(lines: TicketLine[]): number {
   return lines.reduce((acc, line) => acc + line.qty, 0)
 }

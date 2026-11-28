@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { buildShiftReport } from '../lib/report'
 import {
+  accountItemRows,
   editLinePrice,
   enqueueLine,
   lineAmount,
   linesForAccount,
+  linesSignature,
   linesTotal,
   looseLines,
   pendingCount,
@@ -49,6 +51,17 @@ function safeStorage(): Storage | null {
   } catch {
     return null
   }
+}
+
+/** Open accounts whose pending mirror changed between two comanda states. */
+function touchedAccountIds(prev: TicketLine[], next: TicketLine[]): string[] {
+  const ids = new Set<string>()
+  for (const line of prev) if (line.accountId) ids.add(line.accountId)
+  for (const line of next) if (line.accountId) ids.add(line.accountId)
+  return [...ids].filter(
+    (id) =>
+      linesSignature(linesForAccount(prev, id)) !== linesSignature(linesForAccount(next, id)),
+  )
 }
 
 function ErrorBanner({ message }: { message: string }) {
@@ -245,10 +258,45 @@ export function BartenderShift({ profile, embedded = false }: Props) {
     setActiveAccountId(null)
   }, [shiftId])
 
+  const itemSyncsRef = useRef<Map<string, Promise<void>>>(new Map())
+
+  /** Rewrites one account's account_items to mirror its pending lines
+   *  (serialized per account; rapid taps queue). Failures only surface
+   *  the banner: the local comanda stays the source of truth for the
+   *  sales insert at register time. */
+  function syncAccountItems(accountId: string, next: TicketLine[]) {
+    if (!shift) return
+    const rows = accountItemRows(shift.id, accountId, next, (vipId) =>
+      vipCustomers.find((v) => v.id === vipId)?.name ?? null,
+    )
+    const previous = itemSyncsRef.current.get(accountId) ?? Promise.resolve()
+    const run = previous.then(async () => {
+      const { error } = await supabase.from('account_items').delete().eq('account_id', accountId)
+      if (error) {
+        setError('No se pudo sincronizar la cuenta en la base: ' + error.message)
+        return
+      }
+      if (rows.length === 0) return
+      const { error: insertError } = await supabase.from('account_items').insert(rows)
+      if (insertError) {
+        setError('No se pudo sincronizar la cuenta en la base: ' + insertError.message)
+      }
+    })
+    itemSyncsRef.current.set(accountId, run.catch(() => {}))
+  }
+
   function commitLines(next: TicketLine[]) {
+    const prev = lines
     setLines(next)
     const store = safeStorage()
     if (shift && store) writeTicket(store, shift.id, next)
+    // Mirror de las cuentas cuyas líneas cambiaron: las cuentas abiertas no
+    // tienen ventas en la base hasta registrarse, así que el Panel lee esto
+    // (odd/tasks/panel-cobranzas.md).
+    if (!shift) return
+    for (const accountId of touchedAccountIds(prev, next)) {
+      void syncAccountItems(accountId, linesForAccount(next, accountId))
+    }
   }
 
   async function loadAccounts(shiftId: string) {
@@ -413,6 +461,12 @@ export function BartenderShift({ profile, embedded = false }: Props) {
     }
     const ok = await registerLines(target, account.id, account.vip_customer_id)
     if (!ok) return
+    // Las ventas están registradas: el espejo de pendientes queda saldado.
+    const { error: itemsError } = await supabase
+      .from('account_items')
+      .delete()
+      .eq('account_id', account.id)
+    if (itemsError) setError('No se pudo saldar el espejo de la cuenta: ' + itemsError.message)
     setBusy(true)
     const { error } = await supabase
       .from('accounts')
@@ -496,6 +550,11 @@ export function BartenderShift({ profile, embedded = false }: Props) {
       .eq('shift_id', shift.id)
       .eq('status', 'open')
     if (accError) setError('No se pudieron cerrar las cuentas abiertas: ' + accError.message)
+    const { error: itemsError } = await supabase
+      .from('account_items')
+      .delete()
+      .eq('shift_id', shift.id)
+    if (itemsError) setError('No se pudieron saldar los ítems pendientes: ' + itemsError.message)
     const { data, error } = await supabase
       .from('shifts')
       .update({ status: 'closed', ended_at: new Date().toISOString() })
